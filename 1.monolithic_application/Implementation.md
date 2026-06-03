@@ -1,38 +1,34 @@
-# folder structure
+# Implementation Guide
 
+## Folder Structure
+
+```text
 project/
-│
-├── frontend/
-│   ├── login.html
-│   ├── register.html
-│   └── home.html
-│
-├── backend/
-│   ├── server.js
-│   ├── package.json
-│   └── db.js
-│
-└── mysql
+├── index.html
+├── register.html
+├── db.php
+├── login.php
+├── register.php
+├── home.php
+├── logout.php
+```
+
 ---
 
-# Step 1: Launch Ubuntu EC2
+## Step 1: Launch Ubuntu EC2 Instance
 
-Security Group:
+Create an Ubuntu EC2 instance and configure the Security Group with the following inbound rules:
 
 ```text
 22  SSH
 80  HTTP
 ```
 
-Connect:
-
-```bash
-ssh -i key.pem ubuntu@PUBLIC-IP
-```
-
 ---
 
-# Step 2: Install Nginx
+## Step 2: Install Nginx
+
+Update the package repository and install Nginx.
 
 ```bash
 sudo apt update
@@ -40,19 +36,19 @@ sudo apt update
 sudo apt install nginx -y
 ```
 
-Check:
+Verify the service status:
 
 ```bash
 systemctl status nginx
 ```
 
-Open:
+Open the public IP address of the EC2 instance:
 
 ```text
 http://PUBLIC-IP
 ```
 
-You should see:
+Expected output:
 
 ```text
 Welcome to nginx!
@@ -60,41 +56,45 @@ Welcome to nginx!
 
 ---
 
-# Step 3: Install PHP
+## Step 3: Install PHP and PHP-FPM
+
+Install PHP and the MySQL extension.
 
 ```bash
 sudo apt install php-fpm php-mysql -y
 ```
 
-Verify:
+Verify PHP installation:
 
 ```bash
 php -v
 ```
 
-Check PHP-FPM:
+Check PHP-FPM status:
 
 ```bash
-systemctl status php8.3-fpm
+systemctl status php8.5-fpm
 ```
 
-(Ubuntu version may show php8.2-fpm)
+> Note: The PHP-FPM version may vary depending on the Ubuntu release.
 
 ---
 
-# Step 4: Install MySQL
+## Step 4: Install MySQL
+
+Install MySQL Server.
 
 ```bash
 sudo apt install mysql-server -y
 ```
 
-Check:
+Verify the MySQL service:
 
 ```bash
 systemctl status mysql
 ```
 
-Login:
+Login to MySQL:
 
 ```bash
 sudo mysql
@@ -102,47 +102,51 @@ sudo mysql
 
 ---
 
-# Step 5: Create Database
+## Step 5: Create Database
 
-Inside MySQL:
+Create the application database and users table.
 
 ```sql
 CREATE DATABASE userdb;
 
 USE userdb;
 
-CREATE TABLE users(
- id INT AUTO_INCREMENT PRIMARY KEY,
- username VARCHAR(100) NOT NULL,
- email VARCHAR(100) UNIQUE NOT NULL,
- password VARCHAR(255) NOT NULL
+CREATE TABLE users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL
 );
 ```
 
-Verify:
+Verify table creation:
 
 ```sql
 SHOW TABLES;
 ```
 
-Exit:
+Exit MySQL:
 
 ```sql
 exit
 ```
-# Create DATABASE USER
 
-```sql
+### Create Database User
+
+Login again:
+
+```bash
 sudo mysql
 ```
 
-```sql
-USE userdb;
+Create application user:
 
+```sql
 CREATE USER 'appuser'@'localhost'
 IDENTIFIED BY 'AppPassword123!';
 ```
-then
+
+Grant permissions:
 
 ```sql
 GRANT ALL PRIVILEGES
@@ -150,15 +154,20 @@ ON userdb.*
 TO 'appuser'@'localhost';
 ```
 
-then
+Apply privileges:
+
 ```sql
 FLUSH PRIVILEGES;
 ```
-verify:
+
+Verify:
+
 ```sql
 SELECT user, host FROM mysql.user;
 ```
-you should see:
+
+Expected output:
+
 ```text
 +---------+-----------+
 | user    | host      |
@@ -170,13 +179,15 @@ you should see:
 
 ---
 
-# Step 6: Create Project Folder
+## Step 6: Create Project Directory
+
+Create the application directory:
 
 ```bash
 sudo mkdir -p /var/www/html/project
 ```
 
-Move all files:
+Move the application files:
 
 ```text
 db.php
@@ -184,57 +195,27 @@ register.php
 login.php
 logout.php
 home.php
-
 index.html
 register.html
 ```
 
-to:
+To:
 
 ```bash
 /var/www/html/project
 ```
 
-You can use:
-
-```bash
-sudo nano filename
-```
-
-to create each file.
-
 ---
 
-# Step 7: Update Database Connection
+## Step 7: Configure Nginx
 
-Edit:
-
-```bash
-sudo nano /var/www/html/project/db.php
-```
-
-Change:
-
-```php
-$conn = new mysqli(
-    "localhost",
-    "root",
-    "",
-    "userdb"
-);
-```
-
----
-
-# Step 8: Configure Nginx
-
-Edit:
+Edit the default Nginx configuration:
 
 ```bash
-sudo nano /etc/nginx/sites-available/default
+sudo vi /etc/nginx/sites-available/default
 ```
 
-Replace everything with:
+Replace the contents with:
 
 ```nginx
 server {
@@ -255,42 +236,38 @@ server {
 
         include snippets/fastcgi-php.conf;
 
-        fastcgi_pass unix:/run/php/php8.3-fpm.sock;
+        fastcgi_pass unix:/run/php/php8.5-fpm.sock;
 
     }
 }
 ```
 
-If Ubuntu installed PHP 8.2:
+Verify the PHP socket:
 
 ```bash
 ls /run/php/
 ```
 
-Use:
-
-```text
-php8.2-fpm.sock
-```
-
-instead.
+Use the appropriate socket file if the PHP version differs.
 
 ---
 
-# Step 9: Test Nginx
+## Step 8: Test and Reload Nginx
+
+Validate the configuration:
 
 ```bash
 sudo nginx -t
 ```
 
-Expected:
+Expected output:
 
 ```text
 syntax is ok
 test is successful
 ```
 
-Reload:
+Reload Nginx:
 
 ```bash
 sudo systemctl reload nginx
@@ -298,25 +275,31 @@ sudo systemctl reload nginx
 
 ---
 
-# Step 10: Set Permissions
+## Step 9: Configure File Permissions
+
+Set ownership:
 
 ```bash
 sudo chown -R www-data:www-data /var/www/html/project
+```
 
+Set permissions:
+
+```bash
 sudo chmod -R 755 /var/www/html/project
 ```
 
 ---
 
-# Step 11: Open Application
+## Step 10: Access the Application
 
-Visit:
+Open:
 
 ```text
 http://PUBLIC-IP/index.html
 ```
 
-You should see:
+Expected page:
 
 ```text
 Login Page
@@ -324,27 +307,31 @@ Login Page
 
 ---
 
-# Step 12: Test End-to-End
+## Step 11: End-to-End Validation
 
-### Register
+### User Registration
+
+Register a user using:
 
 ```text
 Username: test
-
 Email: test@test.com
-
 Password: password123
 ```
 
-Click Register.
+Click **Register**.
 
 ---
 
-### Verify MySQL
+### Verify Database Records
+
+Login to MySQL:
 
 ```bash
 sudo mysql
 ```
+
+Run:
 
 ```sql
 USE userdb;
@@ -352,7 +339,7 @@ USE userdb;
 SELECT * FROM users;
 ```
 
-You should see:
+Expected output:
 
 ```text
 +----+----------+----------------+
@@ -362,7 +349,7 @@ You should see:
 +----+----------+----------------+
 ```
 
-This proves:
+This confirms successful communication between the PHP application and MySQL database.
 
 ```text
 PHP
@@ -370,26 +357,23 @@ PHP
 MySQL
 ```
 
-integration works.
-
 ---
 
-### Login
+### User Login
 
-Use:
-
-```text
-test@test.com
-password123
-```
-
-You should be redirected to:
+Login using:
 
 ```text
-home.php
+Email: test@test.com
+Password: password123
 ```
 
-and see:
+Expected behavior:
+
+* Successful authentication
+* Redirect to `home.php`
+
+Expected output:
 
 ```text
 Welcome test
@@ -399,34 +383,54 @@ Login Successful
 
 ---
 
-# Architecture Diagram for Submission
+## Architecture Diagram
 
 ```text
 User Browser
-      |
-      v
+      │
+      ▼
 Nginx (Port 80)
-      |
-      v
+      │
+      ▼
 PHP-FPM
-      |
-      v
+      │
+      ▼
 PHP Application
-      |
-      v
+      │
+      ▼
 MySQL Database
 ```
 
-Validation:
+---
 
-1. EC2 instance running
-2. Nginx welcome page
-3. MySQL database created
-4. Registration page
-5. User record in MySQL
-6. Successful login page
+## Validation Checklist
 
-![alt text](<Screenshot 2026-06-02 144727.png>) 
-![alt text](<Screenshot 2026-06-02 144835.png>) 
-![alt text](<Screenshot 2026-06-02 144933.png>) 
-![alt text](<Screenshot 2026-06-02 145410.png>)
+* [x] EC2 instance launched successfully
+* [x] Nginx installed and accessible
+* [x] PHP-FPM configured correctly
+* [x] MySQL database created
+* [x] Application files deployed
+* [x] User registration working
+* [x] User records stored in MySQL
+* [x] User authentication working
+* [x] End-to-end application validation completed
+
+---
+
+## Screenshots
+
+### Login Page
+
+![Login Page](images/login-page.png)
+
+### Registration Page
+
+![Registration Page](images/register-page.png)
+
+### User Registration data
+
+![Database entry](images/db.png)
+
+### Successful Login
+
+![Login Success](images/login-success.png)

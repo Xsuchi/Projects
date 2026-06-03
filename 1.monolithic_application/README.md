@@ -1,40 +1,83 @@
-## MONOLITHIC APPLICATION
+# Monolithic Application Deployment on AWS EC2
 
----
-Nginx
-   ↓
-PHP-FPM
-   ↓
-MySQL
----
+## Overview
 
-I launched an Ubuntu EC2 instance and configured it as a single-tier monolithic application server.
+This project demonstrates the deployment of a simple monolithic web application on an Ubuntu EC2 instance in AWS. The application provides user registration and login functionality using Nginx, PHP, and MySQL, all hosted on a single server.
 
-On the instance, I installed and configured Nginx as the web server, PHP as the application runtime, and MySQL as the backend database. The application consists of user registration and login functionality.
+## Architecture
 
-# The application flow is as follows:
+```text
+User Browser
+      │
+      ▼
+   Nginx
+      │
+      ▼
+   PHP-FPM
+      │
+      ▼
+   MySQL
+```
+
+### Application Flow
 
 1. Users access the application through the Nginx web server.
-2. During registration, the application collects the username, email address, and password.
-3. The registration details are stored in the MySQL database.
-4. During login, the application validates the submitted credentials against the records stored in MySQL.
-5. Upon successful authentication, the user is redirected to the application home page.
+2. New users can register by providing a username, email address, and password.
+3. Registration details are stored in the MySQL database.
+4. Existing users can log in using their credentials.
+5. The PHP application validates the credentials against records stored in MySQL.
+6. Upon successful authentication, users are redirected to the application home page.
 
-# Architecture:
+## Components Used
 
-User Browser → Nginx Web Server → PHP Application → MySQL Database
+* AWS EC2 (Ubuntu Server)
+* Nginx Web Server
+* PHP / PHP-FPM
+* MySQL Database
+* Linux Operating System
 
-Since the web server, application logic, and database are deployed on the same Ubuntu EC2 instance and operate as a single unit, this implementation follows a monolithic (single-tier) architecture.
+## Implementation Details
 
-# Validation performed:
+* Launched and configured an Ubuntu EC2 instance.
+* Installed and configured Nginx as the web server.
+* Installed PHP and PHP-FPM to handle application requests.
+* Installed and configured MySQL as the backend database.
+* Developed a simple login and registration application.
+* Configured database connectivity between PHP and MySQL.
+* Verified end-to-end application functionality.
 
-* Verified Nginx service status and web page accessibility.
-* Verified MySQL database connectivity.
-* Successfully registered users and stored records in the database.
-* Successfully authenticated users using data stored in MySQL.
-* Confirmed end-to-end communication between the application and database.
+## Validation Performed
 
+* Verified Nginx service status and website accessibility.
+* Verified MySQL service status and database connectivity.
+* Successfully registered users and stored records in MySQL.
+* Successfully authenticated users using stored credentials.
+* Confirmed application-to-database communication.
+* Performed end-to-end testing of registration and login workflows.
 
-# interview point of view
+## Architecture Type
 
-I deployed an Ubuntu EC2 instance and installed Nginx, PHP, and MySQL. I developed a simple monolithic login and registration application where user details are stored in MySQL and validated during authentication. Nginx serves the application, PHP handles the business logic, and MySQL stores the user data. Since all components run on the same EC2 instance, it follows a monolithic single-tier architecture.
+This implementation follows a Monolithic (Single-Tier) Architecture because:
+
+* Web server (Nginx)
+* Application layer (PHP)
+* Database layer (MySQL)
+
+are all deployed and managed within the same EC2 instance as a single unit.
+
+## Key Learnings
+
+* Linux server administration
+* Nginx configuration
+* PHP application deployment
+* MySQL database management
+* Web application troubleshooting
+* Basic AWS EC2 operations
+* Monolithic application architecture
+
+```
+
+### Interview Explanation
+
+"I deployed an Ubuntu EC2 instance and configured Nginx, PHP-FPM, and MySQL on the same server. I developed a simple login and registration application where user details are stored in MySQL and validated during authentication. Nginx acts as the web server, PHP handles the application logic, and MySQL serves as the backend database. Since all components are hosted on a single EC2 instance and operate together as one unit, the application follows a monolithic single-tier architecture."
+```
